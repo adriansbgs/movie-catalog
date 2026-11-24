@@ -1,7 +1,9 @@
 package com.moviecatalog
 
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
@@ -20,7 +22,10 @@ import dagger.hilt.android.AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+        )
         setContent {
             MovieCatalogTheme {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -39,8 +44,10 @@ private fun ThemePreviewScreen() {
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF0E0D0B)
+@Preview
 @Composable
 private fun ThemePreviewScreenPreview() {
-    MovieCatalogTheme { ThemePreviewScreen() }
+    MovieCatalogTheme {
+        Surface(color = MaterialTheme.colorScheme.background) { ThemePreviewScreen() }
+    }
 }
