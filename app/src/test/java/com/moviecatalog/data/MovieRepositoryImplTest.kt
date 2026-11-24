@@ -1,6 +1,10 @@
 package com.moviecatalog.data
 
 import android.content.Context
+import androidx.paging.ExperimentalPagingApi
+import androidx.paging.LoadType
+import androidx.paging.PagingConfig
+import androidx.paging.PagingState
 import androidx.paging.testing.asSnapshot
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -29,6 +33,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
+@OptIn(ExperimentalPagingApi::class)
 @RunWith(AndroidJUnit4::class)
 class MovieRepositoryImplTest {
     private lateinit var db: AppDatabase
@@ -76,10 +81,10 @@ class MovieRepositoryImplTest {
 
     @Test fun discoverMovies_emitsMappedItems() = runTest {
         api.discoverPages[1] = page(1, totalPages = 1, ids = listOf(1, 2))
-        // The first snapshot can settle before the mediator's write reaches Room; a second one reads the cache.
-        var ids = repo.discoverMovies().asSnapshot().map { it.id }
-        if (ids.isEmpty()) ids = repo.discoverMovies().asSnapshot().map { it.id }
-        assertEquals(listOf(1, 2), ids)
+        // Seed Room first so the snapshot does not race the mediator's write.
+        MovieRemoteMediator(api, db.movieDao())
+            .load(LoadType.REFRESH, PagingState(emptyList(), null, PagingConfig(20), 0))
+        assertEquals(listOf(1, 2), repo.discoverMovies().asSnapshot().map { it.id })
     }
 
     @Test fun refreshNewAndPopular_sendsLast60DaysAndKeepsTop5() = runTest {
