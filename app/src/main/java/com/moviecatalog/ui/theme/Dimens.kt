@@ -1,0 +1,21 @@
+package com.moviecatalog.ui.theme
+
+import androidx.compose.ui.unit.dp
+
+/** Spacing scale 4/8/12/16/24/32 plus named layout constants (DESIGN.md section 5). */
+object Dimens {
+    val Space4 = 4.dp
+    val Space8 = 8.dp
+    val Space12 = 12.dp
+    val Space16 = 16.dp
+    val Space24 = 24.dp
+    val Space32 = 32.dp
+
+    val ScreenGutter = Space16
+    val GridGap = Space12
+    val SectionGap = Space32
+    val InSectionGap = Space12
+
+    val PosterGridMinSize = 108.dp
+    val MinTouchTarget = 48.dp
+}
