@@ -8,10 +8,16 @@ import androidx.compose.runtime.Composable
 private val MovieColorScheme = darkColorScheme(
     primary = Marquee,
     onPrimary = MarqueeInk,
+    primaryContainer = Velvet,
+    onPrimaryContainer = Paper,
     secondary = Marquee,
     onSecondary = MarqueeInk,
+    secondaryContainer = Velvet,
+    onSecondaryContainer = Paper,
     tertiary = Marquee,
     onTertiary = MarqueeInk,
+    tertiaryContainer = Velvet,
+    onTertiaryContainer = Paper,
     background = Ink,
     onBackground = Paper,
     surface = Ink,
@@ -32,6 +38,11 @@ private val MovieColorScheme = darkColorScheme(
     outline = Seam,
     outlineVariant = Seam,
     error = Ember,
+    onError = Ink,
+    errorContainer = Velvet,
+    onErrorContainer = Ember,
+    // Tonal elevation tints toward Ink, so surfaces never pick up the default purple.
+    surfaceTint = Ink,
 )
 
 @Composable
