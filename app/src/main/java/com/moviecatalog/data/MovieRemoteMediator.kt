@@ -11,7 +11,7 @@ import java.io.IOException
 import kotlinx.serialization.SerializationException
 import retrofit2.HttpException
 
-private const val PAGE_SIZE = 20
+internal const val PAGE_SIZE = 20
 
 @OptIn(ExperimentalPagingApi::class)
 class MovieRemoteMediator(

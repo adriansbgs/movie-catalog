@@ -17,7 +17,6 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-private const val PAGE_SIZE = 20
 private const val FEATURED_COUNT = 5
 private const val NEW_WINDOW_DAYS = 60L
 private const val MIN_VOTE_COUNT = 20
