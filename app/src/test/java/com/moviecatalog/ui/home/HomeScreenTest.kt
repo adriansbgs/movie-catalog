@@ -1,0 +1,75 @@
+package com.moviecatalog.ui.home
+
+import android.app.Application
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.paging.LoadState
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.moviecatalog.domain.Movie
+import com.moviecatalog.ui.preview.pagingItemsOf
+import com.moviecatalog.ui.theme.MovieCatalogTheme
+import java.io.IOException
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+@RunWith(AndroidJUnit4::class)
+@Config(application = Application::class)
+class HomeScreenTest {
+    @get:Rule val rule = createComposeRule()
+
+    private fun movie(id: Int, title: String) = Movie(id, title, null, null, 7.8, "2024")
+
+    private fun setHome(
+        items: List<Movie>,
+        newAndPopular: List<Movie> = emptyList(),
+        refresh: LoadState = LoadState.NotLoading(false),
+        append: LoadState = LoadState.NotLoading(false),
+        onMovieClick: (Int) -> Unit = {},
+    ) {
+        rule.setContent {
+            MovieCatalogTheme {
+                HomeScreen(pagingItemsOf(items, refresh, append), newAndPopular, onMovieClick, onRefresh = {})
+            }
+        }
+    }
+
+    @Test fun emptyAndRefreshOffline_showsOfflineStateWithTryAgain() {
+        setHome(items = emptyList(), refresh = LoadState.Error(IOException()))
+        rule.onNodeWithText("You're offline.").assertIsDisplayed()
+        rule.onNodeWithText("Try again").assertIsDisplayed()
+    }
+
+    @Test fun heroShowsNewAndPopular_andClickOpensDetail() {
+        var captured = -1
+        setHome(items = listOf(movie(1, "A")), newAndPopular = listOf(movie(9, "Nine")), onMovieClick = { captured = it })
+        rule.onNodeWithText("New and popular").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Nine, new and popular, 1 of 1").performClick()
+        assertEquals(9, captured)
+    }
+
+    @Test fun emptyNewAndPopular_hidesHero_gridStillShown() {
+        setHome(items = listOf(movie(1, "A")))
+        rule.onNodeWithText("New and popular").assertDoesNotExist()
+        rule.onNodeWithText("A").assertIsDisplayed()
+    }
+
+    @Test fun clickPoster_invokesCallbackWithId() {
+        var captured = -1
+        setHome(items = listOf(movie(7, "Seven")), onMovieClick = { captured = it })
+        rule.onNodeWithContentDescription("Seven").performClick()
+        assertEquals(7, captured)
+    }
+
+    @Test fun appendError_keepsItemsAndShowsFooterTryAgain() {
+        setHome(items = listOf(movie(1, "A"), movie(2, "B")), append = LoadState.Error(IOException()))
+        rule.onNodeWithText("B").assertIsDisplayed()
+        rule.onNodeWithText("Couldn't load more movies.").assertIsDisplayed()
+        rule.onNodeWithText("Try again").assertIsDisplayed()
+    }
+}
