@@ -198,7 +198,13 @@ fun HomeScreen(
 @Composable
 private fun DiscoverTopBar(scrollBehavior: TopAppBarScrollBehavior) {
     TopAppBar(
-        title = { Text(stringResource(R.string.discover), style = MaterialTheme.typography.headlineSmall) },
+        title = {
+            Text(
+                stringResource(R.string.discover),
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.semantics { heading() },
+            )
+        },
         scrollBehavior = scrollBehavior,
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = MaterialTheme.colorScheme.background,
@@ -307,9 +313,11 @@ private fun MovieCard(movie: Movie, onClick: () -> Unit) {
         )
         Spacer(Modifier.height(Dimens.Space8))
         // minLines keeps every card in a row the same height (DESIGN.md section 7.1).
+        // Hidden from TalkBack: the poster's content description already reads the title.
         Text(
             movie.title,
             style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.clearAndSetSemantics {},
             minLines = 2,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,

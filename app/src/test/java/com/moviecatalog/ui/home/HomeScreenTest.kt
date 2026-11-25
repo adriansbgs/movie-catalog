@@ -1,7 +1,12 @@
 package com.moviecatalog.ui.home
 
 import android.app.Application
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -70,7 +75,7 @@ class HomeScreenTest {
     @Test fun emptyNewAndPopular_hidesHero_gridStillShown() {
         setHome(items = listOf(movie(1, "A")))
         rule.onNodeWithText("New and popular").assertDoesNotExist()
-        rule.onNodeWithText("A").assertIsDisplayed()
+        rule.onNodeWithContentDescription("A").assertIsDisplayed()
     }
 
     @Test fun clickPoster_invokesCallbackWithId() {
@@ -80,9 +85,21 @@ class HomeScreenTest {
         assertEquals(7, captured)
     }
 
+    @Test fun posterCard_readsTitleOnce() {
+        setHome(items = listOf(movie(7, "Seven")))
+        // The poster's content description carries the title; the visible title text is hidden from TalkBack.
+        rule.onAllNodesWithText("Seven").assertCountEquals(0)
+        rule.onAllNodesWithContentDescription("Seven").assertCountEquals(1)
+    }
+
+    @Test fun discoverTitle_isHeading() {
+        setHome(items = listOf(movie(1, "A")))
+        rule.onNode(hasText("Discover") and isHeading()).assertIsDisplayed()
+    }
+
     @Test fun appendError_keepsItemsAndShowsFooterTryAgain() {
         setHome(items = listOf(movie(1, "A"), movie(2, "B")), append = LoadState.Error(IOException()))
-        rule.onNodeWithText("B").assertIsDisplayed()
+        rule.onNodeWithContentDescription("B").assertIsDisplayed()
         rule.onNodeWithText("Couldn't load more movies.").assertIsDisplayed()
         rule.onNodeWithText("Try again").assertIsDisplayed()
     }
