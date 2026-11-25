@@ -31,8 +31,9 @@ private val MovieColorScheme = darkColorScheme(
     surfaceContainer = Lobby,
     surfaceContainerHigh = Velvet,
     surfaceContainerHighest = Velvet,
-    inverseSurface = Paper,
-    inverseOnSurface = Ink,
+    // Snackbars use the inverse roles: Velvet keeps the amber action readable (Marquee on Paper is not).
+    inverseSurface = Velvet,
+    inverseOnSurface = Paper,
     inversePrimary = Marquee,
     scrim = Ink,
     outline = Seam,
