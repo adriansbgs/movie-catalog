@@ -13,3 +13,7 @@ fun formatReviewDate(iso: String): String = try {
 } catch (_: DateTimeParseException) {
     iso
 }
+
+/** The bar shows once the title block has passed under it: hero scrolled past `heroHeight - barHeight`, or gone. */
+fun shouldShowCollapsedBar(firstVisibleItemIndex: Int, firstVisibleItemScrollOffset: Int, collapseThresholdPx: Int): Boolean =
+    firstVisibleItemIndex > 0 || firstVisibleItemScrollOffset >= collapseThresholdPx

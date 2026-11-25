@@ -4,7 +4,9 @@ import android.app.Application
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.moviecatalog.ui.common.formatRuntime
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -23,5 +25,11 @@ class DetailScreenTest {
     @Test fun formatReviewDate_isoAndInvalid() {
         assertEquals("Jan 5, 2024", formatReviewDate("2024-01-05T10:00:00.000Z"))
         assertEquals("garbage", formatReviewDate("garbage"))
+    }
+
+    @Test fun collapsedBar_threshold() {
+        assertFalse(shouldShowCollapsedBar(0, 100, 500))
+        assertTrue(shouldShowCollapsedBar(0, 500, 500))
+        assertTrue(shouldShowCollapsedBar(2, 0, 500))
     }
 }
