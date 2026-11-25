@@ -10,6 +10,7 @@ import com.moviecatalog.ui.common.ErrorKind
 import com.moviecatalog.ui.common.toErrorKind
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -49,8 +50,11 @@ class DetailViewModel @Inject constructor(
         refreshDetail()
     }
 
+    private var refreshJob: Job? = null
+
     private fun refreshDetail() {
-        viewModelScope.launch {
+        refreshJob?.cancel()
+        refreshJob = viewModelScope.launch {
             refresh.value = Refresh(isRefreshing = false, error = refreshMovieDetail(movieId).exceptionOrNull()?.toErrorKind())
         }
     }
