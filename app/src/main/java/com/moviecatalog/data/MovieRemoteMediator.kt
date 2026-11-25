@@ -19,7 +19,9 @@ class MovieRemoteMediator(
     private val dao: MovieDao,
 ) : RemoteMediator<Int, MovieEntity>() {
 
-    override suspend fun initialize() = InitializeAction.LAUNCH_INITIAL_REFRESH
+    // A cached list shows at once; HomeRoute triggers the REPLACE refresh behind it once per session.
+    override suspend fun initialize() =
+        if (dao.hasMovies()) InitializeAction.SKIP_INITIAL_REFRESH else InitializeAction.LAUNCH_INITIAL_REFRESH
 
     override suspend fun load(loadType: LoadType, state: PagingState<Int, MovieEntity>): MediatorResult {
         val page = when (loadType) {

@@ -28,9 +28,15 @@ class HomeViewModel @Inject constructor(
     val newAndPopular: StateFlow<List<Movie>> = observeNewAndPopular()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    // Lives in the ViewModel, so rotation does not trigger a second network sync.
+    private var initialSyncPending = true
+
     init {
         refreshFeatured()
     }
+
+    /** True only on the first call: the mediator skips its initial refresh when a cache exists, so the UI asks once. */
+    fun consumeInitialSync(): Boolean = initialSyncPending.also { initialSyncPending = false }
 
     /** Failure is ignored on purpose: the hero hides itself when there is no cached list. */
     fun refreshFeatured() {

@@ -5,6 +5,7 @@ import androidx.paging.ExperimentalPagingApi
 import androidx.paging.LoadType
 import androidx.paging.PagingConfig
 import androidx.paging.PagingState
+import androidx.paging.RemoteMediator.InitializeAction
 import androidx.paging.RemoteMediator.MediatorResult
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -95,6 +96,15 @@ class MovieRemoteMediatorTest {
         api.error = IOException()
         assertTrue(mediator.load(LoadType.REFRESH, emptyState) is MediatorResult.Error)
         assertEquals(listOf(7), dao.movieIds())
+    }
+
+    @Test fun initialize_emptyCache_launchesInitialRefresh() = runTest {
+        assertEquals(InitializeAction.LAUNCH_INITIAL_REFRESH, mediator.initialize())
+    }
+
+    @Test fun initialize_cachedMovies_skipsInitialRefresh() = runTest {
+        dao.savePage(listOf(movieEntity(7, 0)), 2, true)
+        assertEquals(InitializeAction.SKIP_INITIAL_REFRESH, mediator.initialize())
     }
 
     @Test fun prepend_endsImmediately() = runTest {

@@ -16,6 +16,9 @@ abstract class MovieDao {
     @Query("SELECT id FROM movies ORDER BY position ASC")
     abstract suspend fun movieIds(): List<Int>
 
+    @Query("SELECT EXISTS(SELECT 1 FROM movies)")
+    abstract suspend fun hasMovies(): Boolean
+
     @Query("SELECT * FROM remote_key WHERE id = 0")
     abstract suspend fun remoteKey(): RemoteKeyEntity?
 

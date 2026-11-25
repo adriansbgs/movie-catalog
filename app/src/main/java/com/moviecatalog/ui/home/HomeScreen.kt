@@ -106,6 +106,7 @@ private const val FADE_MS = 200
 fun HomeRoute(onMovieClick: (Int) -> Unit, viewModel: HomeViewModel = hiltViewModel()) {
     val movies = viewModel.movies.collectAsLazyPagingItems()
     val newAndPopular by viewModel.newAndPopular.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { if (viewModel.consumeInitialSync()) movies.refresh() }
     HomeScreen(
         movies = movies,
         newAndPopular = newAndPopular,
