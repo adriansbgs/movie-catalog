@@ -61,6 +61,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -97,6 +98,7 @@ import com.moviecatalog.ui.preview.pagingItemsOf
 import com.moviecatalog.ui.theme.Dimens
 import com.moviecatalog.ui.theme.MovieCatalogTheme
 import java.io.IOException
+import kotlinx.coroutines.flow.first
 
 private const val POSTER_RATIO = 2f / 3f
 private const val BACKDROP_RATIO = 16f / 9f
@@ -108,7 +110,12 @@ private const val FADE_MS = 200
 fun HomeRoute(onMovieClick: (Int) -> Unit, viewModel: HomeViewModel = hiltViewModel()) {
     val movies = viewModel.movies.collectAsLazyPagingItems()
     val newAndPopular by viewModel.newAndPopular.collectAsStateWithLifecycle()
-    LaunchedEffect(Unit) { if (viewModel.consumeInitialSync()) movies.refresh() }
+    LaunchedEffect(Unit) {
+        // Wait for the cached page first: refreshing earlier holds the grid on the skeleton until the network answers.
+        // ponytail: on a fresh install the mediator's own initial refresh plus this one fetch page 1 twice, once.
+        snapshotFlow { movies.itemCount > 0 }.first { it }
+        if (viewModel.consumeInitialSync()) movies.refresh()
+    }
     HomeScreen(
         movies = movies,
         newAndPopular = newAndPopular,
