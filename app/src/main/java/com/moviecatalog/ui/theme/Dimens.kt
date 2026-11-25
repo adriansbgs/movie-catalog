@@ -24,4 +24,18 @@ object Dimens {
     val ProgressBarHeight = 2.dp
     val PageDot = 6.dp
     val PageDotActive = 16.dp
+
+    // Detail (DESIGN.md section 7.2)
+    val DetailHeroHeight = 300.dp
+    val DetailTopScrim = 96.dp
+    val PlayButton = 64.dp
+    val PlayButtonSmall = 40.dp
+    val PlayButtonShadow = 6.dp
+    val CollapsedBarHeight = 64.dp
+    val DetailPosterWidth = 96.dp
+    val DetailPosterHeight = 144.dp
+    val DetailPosterOverhang = 40.dp
+    val ReviewAvatar = 36.dp
+    val SkeletonTitleBar = 28.dp
+    val SkeletonTextBar = 16.dp
 }

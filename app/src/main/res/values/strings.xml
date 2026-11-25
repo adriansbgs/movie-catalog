@@ -21,4 +21,21 @@
     <string name="unauthorized_body">Check TMDB_TOKEN in local.properties, then rebuild.</string>
     <string name="generic_error_title">Something went wrong.</string>
     <string name="generic_error_body">Try again in a moment.</string>
+
+    <string name="back">Back</string>
+    <string name="loading_movie_details">Loading movie details</string>
+    <string name="watch_trailer">Watch trailer</string>
+    <string name="play_trailer_description">Play trailer for %1$s on YouTube</string>
+    <string name="no_trailer">No YouTube trailer for this movie.</string>
+    <string name="youtube_unavailable">Couldn\'t open YouTube.</string>
+    <string name="overview">Overview</string>
+    <string name="no_overview">TMDB has no synopsis for this movie yet.</string>
+    <string name="read_more">Read more</string>
+    <string name="show_more">Show more</string>
+    <string name="show_less">Show less</string>
+    <string name="reviews_header">Reviews (%1$d)</string>
+    <string name="no_reviews">No reviews yet. Nobody on TMDB has reviewed this movie.</string>
+    <string name="not_found_title">Movie not found.</string>
+    <string name="not_found_body">TMDB no longer lists this movie.</string>
+    <string name="review_rating">★ %1$s/10</string>
 </resources>
