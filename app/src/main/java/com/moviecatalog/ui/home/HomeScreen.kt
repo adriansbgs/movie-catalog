@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -66,6 +68,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -236,14 +239,17 @@ private fun FailedState(kind: ErrorKind, onRetry: () -> Unit) {
     }
 }
 
-/** Grid insets: gutter on the sides plus the navigation bar at the bottom. */
+/** Grid insets: gutter plus side system insets (landscape) and the navigation bar at the bottom. */
 @Composable
-private fun gridPadding(innerPadding: PaddingValues) = PaddingValues(
-    start = Dimens.ScreenGutter,
-    end = Dimens.ScreenGutter,
-    top = Dimens.Space8,
-    bottom = innerPadding.calculateBottomPadding() + Dimens.Space24,
-)
+private fun gridPadding(innerPadding: PaddingValues): PaddingValues {
+    val direction = LocalLayoutDirection.current
+    return PaddingValues(
+        start = innerPadding.calculateStartPadding(direction) + Dimens.ScreenGutter,
+        end = innerPadding.calculateEndPadding(direction) + Dimens.ScreenGutter,
+        top = Dimens.Space8,
+        bottom = innerPadding.calculateBottomPadding() + Dimens.Space24,
+    )
+}
 
 @Composable
 private fun MovieGrid(
