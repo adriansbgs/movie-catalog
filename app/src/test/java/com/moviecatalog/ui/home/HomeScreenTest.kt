@@ -5,6 +5,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.performClick
 import androidx.paging.LoadState
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -31,18 +33,30 @@ class HomeScreenTest {
         refresh: LoadState = LoadState.NotLoading(false),
         append: LoadState = LoadState.NotLoading(false),
         onMovieClick: (Int) -> Unit = {},
+        onRefresh: () -> Unit = {},
     ) {
         rule.setContent {
             MovieCatalogTheme {
-                HomeScreen(pagingItemsOf(items, refresh, append), newAndPopular, onMovieClick, onRefresh = {})
+                HomeScreen(pagingItemsOf(items, refresh, append), newAndPopular, onMovieClick, onRefresh)
             }
         }
     }
 
     @Test fun emptyAndRefreshOffline_showsOfflineStateWithTryAgain() {
-        setHome(items = emptyList(), refresh = LoadState.Error(IOException()))
+        var refreshed = 0
+        setHome(items = emptyList(), refresh = LoadState.Error(IOException()), onRefresh = { refreshed++ })
         rule.onNodeWithText("You're offline.").assertIsDisplayed()
-        rule.onNodeWithText("Try again").assertIsDisplayed()
+        rule.onNodeWithText("Try again").assertIsDisplayed().performClick()
+        assertEquals(1, refreshed)
+    }
+
+    @Test fun emptyState_pullDown_refreshes() {
+        var refreshed = 0
+        setHome(items = emptyList(), append = LoadState.NotLoading(true), onRefresh = { refreshed++ })
+        rule.onNodeWithText("No movies right now.").assertIsDisplayed()
+            .performTouchInput { swipeDown(startY = centerY, endY = centerY + 1_000f) }
+        rule.waitForIdle()
+        assertEquals(1, refreshed)
     }
 
     @Test fun heroShowsNewAndPopular_andClickOpensDetail() {

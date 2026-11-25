@@ -134,7 +134,7 @@ fun StateMessage(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier.fillMaxSize().padding(Dimens.ScreenGutter),
+        modifier = modifier.fillMaxWidth().padding(Dimens.ScreenGutter),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

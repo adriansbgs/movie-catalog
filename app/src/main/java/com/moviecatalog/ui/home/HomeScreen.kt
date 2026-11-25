@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -19,9 +20,12 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -146,7 +150,7 @@ fun HomeScreen(
     LaunchedEffect(cachedRefreshError) {
         if (cachedRefreshError) {
             val result = snackbarHostState.showSnackbar(offlineMessage, tryAgain, duration = SnackbarDuration.Long)
-            if (result == SnackbarResult.ActionPerformed) movies.retry()
+            if (result == SnackbarResult.ActionPerformed) onRefresh()
         }
     }
 
@@ -189,8 +193,10 @@ fun HomeScreen(
             ) { current ->
                 when (current) {
                     HomePhase.Loading -> HomeSkeleton(innerPadding)
-                    is HomePhase.Failed -> FailedState(current.kind, onRetry = movies::retry)
-                    HomePhase.Empty -> StateMessage(Icons.Outlined.Movie, R.string.home_empty_title, R.string.home_empty_body, onAction = null)
+                    is HomePhase.Failed -> PullableState { FailedState(current.kind, onRetry = onRefresh) }
+                    HomePhase.Empty -> PullableState {
+                        StateMessage(Icons.Outlined.Movie, R.string.home_empty_title, R.string.home_empty_body, onAction = null)
+                    }
                     HomePhase.Content -> MovieGrid(movies, newAndPopular, gridState, pagerState, innerPadding, onMovieClick)
                 }
             }
@@ -209,6 +215,17 @@ private fun DiscoverTopBar(scrollBehavior: TopAppBarScrollBehavior) {
             scrolledContainerColor = MaterialTheme.colorScheme.background,
         ),
     )
+}
+
+/** Full-screen states must stay scrollable, or PullToRefreshBox never sees the pull. */
+@Composable
+private fun PullableState(content: @Composable () -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        Box(
+            Modifier.verticalScroll(rememberScrollState()).fillMaxWidth().heightIn(min = maxHeight),
+            contentAlignment = Alignment.Center,
+        ) { content() }
+    }
 }
 
 @Composable
