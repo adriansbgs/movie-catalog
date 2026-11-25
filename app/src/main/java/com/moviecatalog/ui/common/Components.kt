@@ -57,7 +57,9 @@ fun billingParts(vararg parts: String?): String =
 
 private fun formatRating(rating: Double) = String.format(Locale.US, "%.1f", rating)
 
-private fun formatRuntime(minutes: Int): String = when {
+/** 135 -> "2h 15m", 45 -> "45m", 120 -> "2h"; null or 0 (TMDB's "unknown") -> null. */
+fun formatRuntime(minutes: Int?): String? = when {
+    minutes == null || minutes <= 0 -> null
     minutes < 60 -> "${minutes}m"
     minutes % 60 == 0 -> "${minutes / 60}h"
     else -> "${minutes / 60}h ${minutes % 60}m"
@@ -79,7 +81,7 @@ fun BillingLine(
     // ponytail: TMDB reports 0.0 for unrated movies, so 0 is treated as "no rating".
     val ratingValue = rating?.takeIf { it > 0.0 }?.let(::formatRating)
     val votes = voteCount?.takeIf { ratingValue != null }?.let { "(" + String.format(Locale.US, "%,d", it) + ")" }
-    val head = billingParts(leading, year, runtimeMinutes?.let(::formatRuntime))
+    val head = billingParts(leading, year, formatRuntime(runtimeMinutes))
     val accent = MaterialTheme.colorScheme.primary
     val text = buildAnnotatedString {
         append(head)
