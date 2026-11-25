@@ -18,4 +18,10 @@ object Dimens {
 
     val PosterGridMinSize = 108.dp
     val MinTouchTarget = 48.dp
+
+    val StateIcon = 40.dp
+    val FooterSpinner = 24.dp
+    val ProgressBarHeight = 2.dp
+    val PageDot = 6.dp
+    val PageDotActive = 16.dp
 }

@@ -1,3 +1,24 @@
 <resources>
     <string name="app_name">Movie Catalog</string>
+
+    <string name="discover">Discover</string>
+    <string name="new_and_popular">New and popular</string>
+    <string name="new_and_popular_subtitle">Released in the last 60 days</string>
+    <string name="hero_page_description">%1$s, new and popular, %2$d of %3$d</string>
+    <string name="rating_description">Rated %1$s out of 10</string>
+    <string name="loading_movies">Loading movies</string>
+
+    <string name="try_again">Try again</string>
+    <string name="offline_cached">Offline. Showing movies saved on this device.</string>
+    <string name="append_error">Couldn\'t load more movies.</string>
+
+    <string name="home_offline_title">You\'re offline.</string>
+    <string name="home_offline_body">Connect to the internet to discover movies. Movies you\'ve opened before will be here next time.</string>
+    <string name="detail_offline_body">This movie hasn\'t been saved yet. Connect to the internet to load it.</string>
+    <string name="home_empty_title">No movies right now.</string>
+    <string name="home_empty_body">TMDB returned an empty list. Pull down to refresh.</string>
+    <string name="unauthorized_title">TMDB rejected the API token.</string>
+    <string name="unauthorized_body">Check TMDB_TOKEN in local.properties, then rebuild.</string>
+    <string name="generic_error_title">Something went wrong.</string>
+    <string name="generic_error_body">Try again in a moment.</string>
 </resources>
