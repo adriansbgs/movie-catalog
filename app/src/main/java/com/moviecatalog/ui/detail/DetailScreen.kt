@@ -1,5 +1,7 @@
 package com.moviecatalog.ui.detail
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -79,6 +81,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -90,6 +93,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
+import androidx.core.net.toUri
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
@@ -532,6 +538,36 @@ private fun DetailFailed(kind: ErrorKind, onRetry: () -> Unit) {
             }
         }
     }
+}
+
+// No @Preview: needs a Hilt view model. DetailScreen previews cover the UI.
+@Composable
+fun DetailRoute(onBack: () -> Unit, viewModel: DetailViewModel = hiltViewModel()) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+    var youtubeFailed by remember { mutableStateOf(false) }
+    val youtubeError = stringResource(R.string.youtube_unavailable)
+    LaunchedEffect(youtubeFailed) {
+        if (youtubeFailed) {
+            snackbarHostState.showSnackbar(youtubeError)
+            youtubeFailed = false
+        }
+    }
+    DetailScreen(
+        state = state,
+        onRetry = viewModel::retry,
+        onBack = onBack,
+        // Not embedded (user decision): the YouTube app opens it if installed, otherwise the browser.
+        onTrailerClick = { key ->
+            try {
+                context.startActivity(Intent(Intent.ACTION_VIEW, "https://www.youtube.com/watch?v=$key".toUri()))
+            } catch (_: ActivityNotFoundException) {
+                youtubeFailed = true
+            }
+        },
+        snackbarHostState = snackbarHostState,
+    )
 }
 
 private sealed interface DetailPhase {
