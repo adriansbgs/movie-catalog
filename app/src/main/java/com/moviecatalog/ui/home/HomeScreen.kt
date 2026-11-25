@@ -146,9 +146,10 @@ fun HomeScreen(
 
     val offlineMessage = stringResource(R.string.offline_cached)
     val tryAgain = stringResource(R.string.try_again)
-    val cachedRefreshError = refresh is LoadState.Error && !isEmpty
-    LaunchedEffect(cachedRefreshError) {
-        if (cachedRefreshError) {
+    // The copy says "Offline", so other refresh errors over a cached grid stay silent.
+    val offlineWithCache = !isEmpty && refresh is LoadState.Error && refresh.error.toErrorKind() == ErrorKind.Offline
+    LaunchedEffect(offlineWithCache) {
+        if (offlineWithCache) {
             val result = snackbarHostState.showSnackbar(offlineMessage, tryAgain, duration = SnackbarDuration.Long)
             if (result == SnackbarResult.ActionPerformed) onRefresh()
         }

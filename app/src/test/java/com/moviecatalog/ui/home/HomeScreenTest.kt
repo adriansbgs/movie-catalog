@@ -19,11 +19,14 @@ import com.moviecatalog.domain.Movie
 import com.moviecatalog.ui.preview.pagingItemsOf
 import com.moviecatalog.ui.theme.MovieCatalogTheme
 import java.io.IOException
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import retrofit2.HttpException
+import retrofit2.Response
 
 @RunWith(AndroidJUnit4::class)
 @Config(application = Application::class)
@@ -90,6 +93,23 @@ class HomeScreenTest {
         // The poster's content description carries the title; the visible title text is hidden from TalkBack.
         rule.onAllNodesWithText("Seven").assertCountEquals(0)
         rule.onAllNodesWithContentDescription("Seven").assertCountEquals(1)
+    }
+
+    @Test fun billing_readsRatingOutOfTen() {
+        setHome(items = listOf(movie(1, "A")))
+        rule.onNodeWithContentDescription("Rated 7.8 out of 10", substring = true).assertIsDisplayed()
+    }
+
+    @Test fun cachedAndOffline_showsOfflineSnackbar() {
+        setHome(items = listOf(movie(1, "A")), refresh = LoadState.Error(IOException()))
+        rule.onNodeWithText("Offline. Showing movies saved on this device.").assertIsDisplayed()
+        rule.onNodeWithContentDescription("A").assertIsDisplayed()
+    }
+
+    @Test fun cachedAndServerError_noOfflineSnackbar() {
+        val serverError = HttpException(Response.error<Unit>(500, "".toResponseBody()))
+        setHome(items = listOf(movie(1, "A")), refresh = LoadState.Error(serverError))
+        rule.onNodeWithText("Offline. Showing movies saved on this device.").assertDoesNotExist()
     }
 
     @Test fun discoverTitle_isHeading() {
