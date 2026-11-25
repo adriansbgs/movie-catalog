@@ -9,6 +9,7 @@ import com.moviecatalog.domain.RefreshMovieDetailUseCase
 import com.moviecatalog.fakes.FakeMovieRepository
 import com.moviecatalog.ui.common.ErrorKind
 import java.io.IOException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -55,6 +56,7 @@ class DetailViewModelTest {
             assertNotNull(s.detail)
             assertNull(s.error)
             assertFalse(s.isRefreshing)
+            assertEquals(1, repo.refreshCalls)
         }
     }
 
@@ -68,5 +70,18 @@ class DetailViewModelTest {
             assertNull(expectMostRecentItem().error)
         }
         assertEquals(2, repo.refreshCalls)
+    }
+
+    @Test fun staleFailingRefresh_doesNotOverwriteNewerSuccess() = runTest {
+        val slowFailure = CompletableDeferred<Result<Unit>>()
+        repo.refreshGates.add(slowFailure)
+        val vm = vm()
+        vm.uiState.test {
+            vm.retry()
+            slowFailure.complete(Result.failure(IOException()))
+            val s = expectMostRecentItem()
+            assertNull(s.error)
+            assertFalse(s.isRefreshing)
+        }
     }
 }
