@@ -93,6 +93,7 @@ import com.moviecatalog.ui.common.SkeletonBlock
 import com.moviecatalog.ui.common.StateMessage
 import com.moviecatalog.ui.common.TryAgainButton
 import com.moviecatalog.ui.common.toErrorKind
+import com.moviecatalog.ui.navigation.sharedPoster
 import com.moviecatalog.ui.preview.PreviewData
 import com.moviecatalog.ui.preview.pagingItemsOf
 import com.moviecatalog.ui.theme.Dimens
@@ -323,7 +324,7 @@ private fun MovieCard(movie: Movie, onClick: () -> Unit) {
         PosterImage(
             url = movie.posterUrl,
             contentDescription = movie.title,
-            modifier = Modifier.fillMaxWidth().aspectRatio(POSTER_RATIO).clip(MaterialTheme.shapes.medium),
+            modifier = Modifier.sharedPoster(movie.id).fillMaxWidth().aspectRatio(POSTER_RATIO).clip(MaterialTheme.shapes.medium),
         )
         Spacer(Modifier.height(Dimens.Space8))
         // minLines keeps every card in a row the same height (DESIGN.md section 7.1).

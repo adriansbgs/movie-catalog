@@ -1,9 +1,15 @@
 package com.moviecatalog.ui.navigation
 
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.moviecatalog.ui.detail.DetailRoute
 import com.moviecatalog.ui.home.HomeRoute
 import kotlinx.serialization.Serializable
 
@@ -11,15 +17,27 @@ import kotlinx.serialization.Serializable
 
 @Serializable data class DetailDestination(val movieId: Int)
 
-// No @Preview: the graph needs Hilt view models. HomeScreen previews cover the UI.
+// No @Preview: the graph needs Hilt view models. HomeScreen and DetailScreen previews cover the UI.
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun AppNavHost() {
     val navController = rememberNavController()
-    NavHost(navController = navController, startDestination = HomeDestination) {
-        composable<HomeDestination> {
-            HomeRoute(onMovieClick = { navController.navigate(DetailDestination(it)) })
+    SharedTransitionLayout {
+        CompositionLocalProvider(LocalSharedTransitionScope provides this) {
+            NavHost(navController = navController, startDestination = HomeDestination) {
+                composable<HomeDestination> {
+                    ProvideNavScope(this) { HomeRoute(onMovieClick = { navController.navigate(DetailDestination(it)) }) }
+                }
+                composable<DetailDestination> {
+                    // dropUnlessResumed: a second tap during the exit transition must not pop Home too.
+                    ProvideNavScope(this) { DetailRoute(onBack = dropUnlessResumed { navController.popBackStack() }) }
+                }
+            }
         }
-        // ponytail: empty placeholder so a poster tap doesn't crash; Task 8 adds the detail screen.
-        composable<DetailDestination> {}
     }
+}
+
+@Composable
+private fun ProvideNavScope(scope: AnimatedVisibilityScope, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalNavAnimatedVisibilityScope provides scope, content = content)
 }
