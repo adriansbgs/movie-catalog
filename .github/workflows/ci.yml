@@ -18,9 +18,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       # compileSdk is 37.1, which the runner image may not ship with.
+      # The action's default package list includes "tools", which sdkmanager no longer ships.
       - uses: android-actions/setup-android@v3
-      - name: Install SDK platform 37.1
-        run: sdkmanager "platforms;android-37.1" "build-tools;36.0.0"
+        with:
+          packages: platform-tools platforms;android-37.1 build-tools;36.0.0
 
       # No TMDB token needed: tests use fakes and BuildConfig.TMDB_TOKEN falls back to "".
       - name: Unit tests and debug build
