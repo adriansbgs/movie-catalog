@@ -77,10 +77,7 @@ fun formatRuntime(minutes: Int?): String? = when {
     else -> "${minutes / 60}h ${minutes % 60}m"
 }
 
-/**
- * Billing line (DESIGN.md section 4): Archivo labelLarge in Dust, only `★ 7.8` in Marquee.
- * Screen readers hear the rating as "Rated 7.8 out of 10". An empty line still reserves its height.
- */
+/** Screen readers hear the rating as "Rated 7.8 out of 10". An empty line still keeps its height. */
 @Composable
 fun BillingLine(
     year: String?,
@@ -90,7 +87,7 @@ fun BillingLine(
     runtimeMinutes: Int? = null,
     voteCount: Int? = null,
 ) {
-    // ponytail: TMDB reports 0.0 for unrated movies, so 0 is treated as "no rating".
+    // TMDB reports 0.0 for unrated movies.
     val ratingValue = rating?.takeIf { it > 0.0 }?.let(::formatRating)
     val votes = voteCount?.takeIf { ratingValue != null }?.let { "(" + String.format(Locale.US, "%,d", it) + ")" }
     val head = billingParts(leading, year, formatRuntime(runtimeMinutes))
@@ -114,10 +111,7 @@ fun BillingLine(
     )
 }
 
-/**
- * Coil image with a 200ms crossfade. A Lobby block with an outlined Movie icon sits underneath,
- * so it shows while loading, on error, and when [url] is null.
- */
+/** The placeholder sits underneath, so it shows while loading, on error, and when [url] is null. */
 @Composable
 fun PosterImage(url: String?, contentDescription: String?, modifier: Modifier = Modifier) {
     Box(
@@ -138,7 +132,6 @@ fun PosterImage(url: String?, contentDescription: String?, modifier: Modifier = 
     }
 }
 
-/** Full screen state: Ember icon, titleMedium title, Dust body, amber "Try again" when [onAction] is set. */
 @Composable
 fun StateMessage(
     icon: ImageVector,
@@ -174,7 +167,6 @@ fun StateMessage(
     }
 }
 
-/** Amber "Try again", one of the four places the accent is allowed (DESIGN.md section 2). */
 @Composable
 fun TryAgainButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Button(onClick = onClick, shape = MaterialTheme.shapes.medium, modifier = modifier.focusRing(MaterialTheme.shapes.medium)) {
@@ -182,7 +174,6 @@ fun TryAgainButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
-/** Static Lobby block for skeletons: no shimmer (DESIGN.md section 9). */
 @Composable
 fun SkeletonBlock(modifier: Modifier = Modifier, shape: Shape = MaterialTheme.shapes.medium) {
     Box(modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceContainer))
@@ -241,11 +232,7 @@ private fun SkeletonBlockPreview() {
     }
 }
 
-/**
- * Shows "Offline. Showing movies saved on this device." with Try again while [show] is true.
- * A retry that fails fast lands on the same `show = true` with no false frame in between, so the
- * retry count is part of the effect key: every Try again re-arms the snackbar.
- */
+/** The retry count is part of the key, so a retry that fails fast still shows the snackbar again. */
 // No @Preview: this draws nothing itself, it only drives the screen's SnackbarHost.
 @Composable
 fun OfflineCachedSnackbar(show: Boolean, hostState: SnackbarHostState, onRetry: () -> Unit) {
@@ -260,11 +247,7 @@ fun OfflineCachedSnackbar(show: Boolean, hostState: SnackbarHostState, onRetry: 
     }
 }
 
-/**
- * Paper ring while keyboard or D-pad focus is on this clickable. The default focus overlay is a faint
- * tint that disappears on a photo or an amber fill, so every control gets a visible edge. Put it before `clickable`,
- * or pass it as the `modifier` of an M3 button.
- */
+/** The default focus overlay disappears on photos and amber fills. Put it before `clickable`. */
 @Composable
 fun Modifier.focusRing(shape: Shape): Modifier {
     var focused by remember { mutableStateOf(false) }

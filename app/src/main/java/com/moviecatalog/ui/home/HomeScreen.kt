@@ -112,10 +112,10 @@ fun HomeRoute(onMovieClick: (Int) -> Unit, viewModel: HomeViewModel = hiltViewMo
     val movies = viewModel.movies.collectAsLazyPagingItems()
     val newAndPopular by viewModel.newAndPopular.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) {
-        // Wait for the cached page first: refreshing earlier holds the grid on the skeleton until the network answers.
-        // ponytail: on a fresh install the mediator's own initial refresh plus this one fetch page 1 twice, once.
+        // Wait for the cached page, or the grid stays on the skeleton until the network answers.
+        // On a fresh install this fetches page 1 a second time.
         snapshotFlow { movies.itemCount > 0 }.first { it }
-        // Back from Detail with an offline error still on the grid: try once more instead of showing a stale snackbar.
+        // Back from Detail with an offline error: retry instead of showing the old snackbar.
         if (viewModel.consumeInitialSync()) {
             movies.refresh()
         } else if (movies.loadState.refresh is LoadState.Error) {
@@ -239,7 +239,7 @@ private fun PullableState(content: @Composable () -> Unit) {
 private fun FailedState(kind: ErrorKind, onRetry: () -> Unit) {
     when (kind) {
         ErrorKind.Offline -> StateMessage(Icons.Rounded.CloudOff, R.string.home_offline_title, R.string.home_offline_body, onRetry)
-        // A bad token will not fix itself, so no retry button (DESIGN.md section 8).
+        // A bad token will not fix itself, so no retry button.
         ErrorKind.Unauthorized -> StateMessage(Icons.Rounded.ErrorOutline, R.string.unauthorized_title, R.string.unauthorized_body, onAction = null)
         ErrorKind.NotFound, ErrorKind.Unknown ->
             StateMessage(Icons.Rounded.ErrorOutline, R.string.generic_error_title, R.string.generic_error_body, onRetry)
@@ -326,7 +326,7 @@ private fun MovieCard(movie: Movie, onClick: () -> Unit) {
             modifier = Modifier.sharedPoster(movie.id).fillMaxWidth().aspectRatio(POSTER_RATIO).clip(MaterialTheme.shapes.medium),
         )
         Spacer(Modifier.height(Dimens.Space8))
-        // minLines keeps every card in a row the same height (DESIGN.md section 7.1).
+        // minLines keeps every card in a row the same height.
         // Hidden from TalkBack: the poster's content description already reads the title.
         Text(
             movie.title,
@@ -434,7 +434,6 @@ private fun PageIndicator(count: Int, current: Int) {
     }
 }
 
-/** First load: same shape as the real layout, static Lobby blocks, amber 2dp bar on top (DESIGN.md section 8). */
 @Composable
 private fun HomeSkeleton(innerPadding: PaddingValues) {
     val loading = stringResource(R.string.loading_movies)

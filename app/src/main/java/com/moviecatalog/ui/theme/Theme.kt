@@ -4,7 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 
-// Dark only, no dynamic color: amber is the app identity (DESIGN.md section 1).
+// Dark only, no dynamic color: amber is the app identity.
 private val MovieColorScheme = darkColorScheme(
     primary = Marquee,
     onPrimary = MarqueeInk,

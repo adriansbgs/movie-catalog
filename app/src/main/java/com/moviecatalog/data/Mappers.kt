@@ -52,8 +52,7 @@ fun ReviewDto.toEntity(movieId: Int) =
 private val HTML_TAG = Regex("<[^>]+>")
 private val MARKDOWN_EMPHASIS = Regex("""\*\*|__|(?<!\w)[*_](?=\S)|(?<=\S)[*_](?!\w)""")
 
-/** TMDB review text mixes in HTML tags and markdown emphasis; the UI shows plain text. */
-// ponytail: regex covers tags and emphasis, swap for a markdown renderer if styled reviews are wanted.
+// TMDB review text mixes in HTML tags and markdown emphasis.
 internal fun String.toPlainReviewText() = replace(HTML_TAG, "")
     .replace(MARKDOWN_EMPHASIS, "")
     .replace("&quot;", "\"").replace("&#39;", "'")

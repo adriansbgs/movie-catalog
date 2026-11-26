@@ -141,7 +141,7 @@ fun formatReviewDate(iso: String): String = try {
     iso
 }
 
-/** The bar shows once the title block has passed under it: hero scrolled past `heroHeight - barHeight`, or gone. */
+/** True once the title block has scrolled under the bar. */
 fun shouldShowCollapsedBar(firstVisibleItemIndex: Int, firstVisibleItemScrollOffset: Int, collapseThresholdPx: Int): Boolean =
     firstVisibleItemIndex > 0 || firstVisibleItemScrollOffset >= collapseThresholdPx
 
@@ -149,10 +149,7 @@ fun shouldShowCollapsedBar(firstVisibleItemIndex: Int, firstVisibleItemScrollOff
 private fun formatReviewRating(rating: Double): String =
     if (rating % 1.0 == 0.0) rating.toInt().toString() else String.format(Locale.US, "%.1f", rating)
 
-/**
- * Text clamped to [collapsedLines] with a Paper "more" / "Show less" toggle that only appears when the text
- * actually overflows. [expanded] is hoisted to [DetailScreen] so it survives process death (see expandedIds there).
- */
+/** [expanded] is hoisted to [DetailScreen] so it survives process death. */
 @Composable
 private fun ExpandableText(
     text: String,
@@ -173,7 +170,6 @@ private fun ExpandableText(
             onTextLayout = { if (!expanded) overflows = it.hasVisualOverflow },
         )
         if (expanded || overflows) {
-            // Paper, not amber: "Read more" is not one of the four accent places (DESIGN.md section 2).
             TextButton(
                 onClick = onToggle,
                 modifier = Modifier.focusRing(MaterialTheme.shapes.small),
@@ -209,7 +205,6 @@ private fun ReviewAvatar(author: String, url: String?) {
     }
 }
 
-/** Lobby card: avatar, author, date and optional `★ 8/10`, then the review clamped to 4 lines. */
 @Composable
 internal fun ReviewCard(review: Review, expanded: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
     Column(
@@ -263,7 +258,6 @@ private fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(text, style = MaterialTheme.typography.titleMedium, modifier = modifier.semantics { heading() })
 }
 
-/** Velvet 80% circle, 40dp visual inside the 48dp touch target of [IconButton]. */
 @Composable
 private fun BackButton(onBack: () -> Unit, modifier: Modifier = Modifier) {
     IconButton(
@@ -278,7 +272,7 @@ private fun BackButton(onBack: () -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
-/** Amber 64dp play circle plus "Watch trailer". Only this is tappable, never the whole hero (DESIGN.md section 7.2). */
+/** Only the play button is tappable, not the whole hero. */
 @Composable
 private fun PlayTrailerButton(title: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val description = stringResource(R.string.play_trailer_description, title)
@@ -314,10 +308,7 @@ private fun PlayTrailerButton(title: String, onClick: () -> Unit, modifier: Modi
     }
 }
 
-/**
- * Backdrop (poster crop, then Lobby + Movie icon as fallbacks) with top and bottom scrims and the play button.
- * [parallaxOffset] is read in the graphics layer only, so scrolling never recomposes the hero.
- */
+/** [parallaxOffset] is read in the graphics layer only, so scrolling never recomposes the hero. */
 @Composable
 private fun TrailerHero(detail: MovieDetail, height: Dp, parallaxOffset: () -> Int, onTrailerClick: (String) -> Unit) {
     val scrim = MaterialTheme.colorScheme.scrim
@@ -346,7 +337,7 @@ private fun TrailerHero(detail: MovieDetail, height: Dp, parallaxOffset: () -> I
     }
 }
 
-/** Poster, title and billing stacked over the hero bottom; the poster hangs 40dp below it. Grows downward at large font scales. */
+/** Grows downward at large font scales. */
 @Composable
 private fun TitleBlock(detail: MovieDetail, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth().gutter(), verticalAlignment = Alignment.Bottom) {
@@ -385,7 +376,6 @@ private fun DetailHeader(detail: MovieDetail, heroHeight: Dp, parallaxOffset: ()
     }
 }
 
-/** Non-clickable Velvet chips, then the no-trailer note in place of a dead button. */
 @Composable
 private fun GenresAndTrailerNote(detail: MovieDetail, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Dimens.InSectionGap)) {
@@ -487,7 +477,6 @@ private fun DetailContent(
     }
 }
 
-/** Ink bar with back, one-line title and a small amber play, shown once the title block scrolls under it. */
 @Composable
 private fun CollapsedBar(title: String, trailerKey: String?, onBack: () -> Unit, onTrailerClick: (String) -> Unit) {
     Row(
@@ -510,7 +499,6 @@ private fun CollapsedBar(title: String, trailerKey: String?, onBack: () -> Unit,
             modifier = Modifier.weight(1f).padding(horizontal = Dimens.Space8),
         )
         if (trailerKey != null) {
-            // IconButton: 40dp amber circle inside a 48dp touch target.
             IconButton(
                 onClick = { onTrailerClick(trailerKey) },
                 modifier = Modifier.focusRing(CircleShape),
@@ -525,7 +513,6 @@ private fun CollapsedBar(title: String, trailerKey: String?, onBack: () -> Unit,
     }
 }
 
-/** Same shape as the content: 16:9 backdrop block, a title bar and three text bars (DESIGN.md section 8). */
 @Composable
 private fun DetailSkeleton() {
     val loading = stringResource(R.string.loading_movie_details)
@@ -552,7 +539,7 @@ private fun DetailFailed(kind: ErrorKind, onRetry: () -> Unit) {
             when (kind) {
                 ErrorKind.Offline ->
                     StateMessage(Icons.Rounded.CloudOff, R.string.home_offline_title, R.string.detail_offline_body, onRetry)
-                // Neither a missing movie nor a bad token fixes itself, so no retry (DESIGN.md section 8).
+                // A missing movie or a bad token will not fix itself, so no retry.
                 ErrorKind.NotFound ->
                     StateMessage(Icons.Rounded.ErrorOutline, R.string.not_found_title, R.string.not_found_body, onAction = null)
                 ErrorKind.Unauthorized ->
@@ -564,7 +551,7 @@ private fun DetailFailed(kind: ErrorKind, onRetry: () -> Unit) {
     }
 }
 
-// No @Preview: needs a Hilt view model. DetailScreen previews cover the UI.
+// No @Preview: needs a Hilt view model.
 @Composable
 fun DetailRoute(onBack: () -> Unit, viewModel: DetailViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -582,7 +569,7 @@ fun DetailRoute(onBack: () -> Unit, viewModel: DetailViewModel = hiltViewModel()
         state = state,
         onRetry = viewModel::retry,
         onBack = onBack,
-        // Not embedded (user decision): the YouTube app opens it if installed, otherwise the browser.
+        // Opens the YouTube app if installed, otherwise the browser.
         onTrailerClick = { key ->
             try {
                 context.startActivity(Intent(Intent.ACTION_VIEW, "https://www.youtube.com/watch?v=$key".toUri()))
@@ -615,8 +602,7 @@ fun DetailScreen(
         else -> DetailPhase.Loading
     }
 
-    // Hoisted above AnimatedContent: after process death the first frame is Loading (Room answers a frame later),
-    // so state saved inside the Content subtree would not be restored. These two are.
+    // Hoisted above AnimatedContent: after process death the first frame is Loading, so state saved inside Content is lost.
     val listState = rememberLazyListState()
     var expandedIds by rememberSaveable { mutableStateOf(emptyList<String>()) }
     val heroHeight = Dimens.DetailHeroHeight + WindowInsets.statusBars.asPaddingValues().calculateTopPadding()

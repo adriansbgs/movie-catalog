@@ -2,7 +2,7 @@ package com.moviecatalog.ui.theme
 
 import androidx.compose.ui.unit.dp
 
-/** Spacing scale 4/8/12/16/24/32 plus named layout constants (DESIGN.md section 5). */
+/** Spacing scale 4/8/12/16/24/32 plus named layout constants. */
 object Dimens {
     val Space4 = 4.dp
     val Space8 = 8.dp
@@ -25,7 +25,7 @@ object Dimens {
     val PageDot = 6.dp
     val PageDotActive = 16.dp
 
-    // Detail (DESIGN.md section 7.2)
+    // Detail
     val DetailHeroHeight = 300.dp
     val DetailTopScrim = 96.dp
     val PlayButton = 64.dp

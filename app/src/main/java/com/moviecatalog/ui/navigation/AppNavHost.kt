@@ -19,7 +19,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable data class DetailDestination(val movieId: Int)
 
-// No @Preview: the graph needs Hilt view models. HomeScreen and DetailScreen previews cover the UI.
+// No @Preview: the graph needs Hilt view models.
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun AppNavHost() {
@@ -46,8 +46,7 @@ private fun ProvideNavScope(scope: AnimatedVisibilityScope, content: @Composable
     CompositionLocalProvider(LocalNavAnimatedVisibilityScope provides scope, content = content)
 }
 
-// navigate() drops this entry below RESUMED at once, so the 2nd and 3rd tap of a burst are ignored.
-// Same rule as dropUnlessResumed, which only takes a no-arg lambda.
+// navigate() drops this entry below RESUMED at once, so extra taps in a burst are ignored.
 internal fun NavBackStackEntry.ifResumed(block: () -> Unit) {
     if (lifecycle.currentState == Lifecycle.State.RESUMED) block()
 }

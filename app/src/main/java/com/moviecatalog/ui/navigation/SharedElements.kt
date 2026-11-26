@@ -14,7 +14,7 @@ val LocalSharedTransitionScope = compositionLocalOf<SharedTransitionScope?> { nu
 /** The current nav destination's enter/exit scope. Null outside the NavHost. */
 val LocalNavAnimatedVisibilityScope = compositionLocalOf<AnimatedVisibilityScope?> { null }
 
-/** Poster that morphs from the Home grid card to the Detail title block (DESIGN.md section 9). No-op without scopes. */
+/** Poster that morphs from the Home grid card to the Detail title block. No-op without scopes. */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun Modifier.sharedPoster(movieId: Int): Modifier {

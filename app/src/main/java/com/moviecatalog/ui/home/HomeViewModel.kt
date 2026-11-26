@@ -39,7 +39,7 @@ class HomeViewModel @Inject constructor(
         refreshFeatured()
     }
 
-    /** True only on the first call: the mediator skips its initial refresh when a cache exists, so the UI asks once. */
+    /** True only once: the mediator skips its initial refresh when a cache exists. */
     fun consumeInitialSync(): Boolean = initialSyncPending.also { initialSyncPending = false }
 
     /** Failure is ignored on purpose: the hero hides itself when there is no cached list. */
