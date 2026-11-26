@@ -49,8 +49,20 @@ fun MovieDetailDto.toEntity() = MovieDetailEntity(
 fun ReviewDto.toEntity(movieId: Int) =
     ReviewEntity(id, movieId, author, content, authorDetails.avatarPath, authorDetails.rating, createdAt)
 
+private val HTML_TAG = Regex("<[^>]+>")
+private val MARKDOWN_EMPHASIS = Regex("""\*\*|__|(?<!\w)[*_](?=\S)|(?<=\S)[*_](?!\w)""")
+
+/** TMDB review text mixes in HTML tags and markdown emphasis; the UI shows plain text. */
+// ponytail: regex covers tags and emphasis, swap for a markdown renderer if styled reviews are wanted.
+internal fun String.toPlainReviewText() = replace(HTML_TAG, "")
+    .replace(MARKDOWN_EMPHASIS, "")
+    .replace("&quot;", "\"").replace("&#39;", "'")
+    .replace("&lt;", "<").replace("&gt;", ">")
+    .replace("&amp;", "&")
+    .trim()
+
 private fun ReviewEntity.toDomain() = Review(
-    id, author, content,
+    id, author, content.toPlainReviewText(),
     // Some authors carry a full URL prefixed with "/".
     avatarPath?.let { if (it.startsWith("/http")) it.drop(1) else tmdbImageUrl(it, "w185") },
     rating, createdAt,

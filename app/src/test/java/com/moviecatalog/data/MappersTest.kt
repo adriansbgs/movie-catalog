@@ -74,4 +74,11 @@ class MappersTest {
         val m = DetailWithReviews(MovieDetailDto(1, "t").toEntity(), listOf(r("old", "2020-01-01"), r("new", "2021-01-01"))).toDomain()
         assertEquals(listOf("new", "old"), m.reviews.map { it.id })
     }
+    @Test fun reviewText_stripsHtmlAndMarkdown_keepsWordsAndSnakeCase() {
+        assertEquals(
+            "Great film. Really loved it & the snake_case_name stays.",
+            "<em>Great</em> **film**. Really _loved_ it &amp; the snake_case_name stays.<br/>".toPlainReviewText(),
+        )
+        assertEquals("2 * 3 = 6 and a_b", "2 * 3 = 6 and a_b".toPlainReviewText())
+    }
 }
