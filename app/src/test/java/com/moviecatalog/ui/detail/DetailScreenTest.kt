@@ -80,8 +80,8 @@ class DetailScreenTest {
         setDetail(DetailUiState(detail(trailerKey = null, reviews = emptyList()), false, null))
         scrollTo("No YouTube trailer for this movie.")
         rule.onNodeWithText("No YouTube trailer for this movie.").assertIsDisplayed()
-        scrollTo("No reviews yet. Nobody on TMDB has reviewed this movie.")
-        rule.onNodeWithText("No reviews yet. Nobody on TMDB has reviewed this movie.").assertIsDisplayed()
+        scrollTo("No reviews on TMDB yet.")
+        rule.onNodeWithText("No reviews on TMDB yet.").assertIsDisplayed()
     }
 
     @Test fun trailerClick_passesYoutubeKey() {

@@ -34,7 +34,7 @@
     <string name="show_more">Show more</string>
     <string name="show_less">Show less</string>
     <string name="reviews_header">Reviews (%1$d)</string>
-    <string name="no_reviews">No reviews yet. Nobody on TMDB has reviewed this movie.</string>
+    <string name="no_reviews">No reviews on TMDB yet.</string>
     <string name="not_found_title">Movie not found.</string>
     <string name="not_found_body">TMDB no longer lists this movie.</string>
     <string name="review_rating">★ %1$s/10</string>

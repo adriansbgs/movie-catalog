@@ -1,6 +1,6 @@
 # Movie Catalog
 
-An Android app for browsing movies from [TMDB](https://www.themoviedb.org/). Home shows a "New and popular" pager and an endless grid of popular movies. Tapping a movie opens a detail screen with the trailer, the overview and user reviews. Everything you have seen is cached in Room, so the app still works offline.
+An Android app for browsing movies from [TMDB](https://www.themoviedb.org/). Home shows a "New and popular" pager and an endless grid of popular movies. Tapping a movie opens a detail screen with the trailer, the overview and user reviews. Browsed pages and opened movies are cached in Room, so the app still works offline.
 
 Kotlin, Jetpack Compose, MVVM with Clean Architecture layering, Hilt, Retrofit, Room and Paging 3.
 
@@ -38,8 +38,8 @@ This product uses the TMDB API but is not endorsed or certified by TMDB.
 | Coroutines | Suspend Retrofit calls, Room `Flow`s, `StateFlow` with `stateIn(WhileSubscribed(5_000))` in the view models, and `viewModelScope` for refreshes. A newer detail refresh cancels the older one, so a stale response cannot overwrite fresh data. `CancellationException` is always rethrown. |
 | Online-offline storage | Room is the single source of truth. The grid, the "New and popular" pager and every opened movie (with its reviews) are cached. A cached list is shown at once on launch, then refreshed from the network behind it. See [Architecture](#architecture). |
 | Unit, UI and integration tests | 76 JVM tests: mappers, the Retrofit client against MockWebServer, the `RemoteMediator` and DAO against an in-memory Room database, the repository, both view models, and Compose UI tests for Home, Detail and navigation (Robolectric). There are no instrumented tests on a device. |
-| Clean, readable code | `data`, `domain` and `ui` packages with a one-way dependency rule, use cases per action, no Android `Context` in view models, design tokens in `ui/theme` instead of hard-coded colors and sizes. |
-| UI/UX | A written design spec: dark "cinema lobby" theme with one amber accent, Archivo SemiCondensed for titles (the type of movie-poster credits), a parallax trailer hero, a collapsed bar, skeletons shaped like the real layout, content descriptions and 48dp touch targets. Motion follows the system "Remove animations" setting. |
+| Code structure | `data`, `domain` and `ui` packages with a one-way dependency rule, use cases per action, no Android `Context` in view models, design tokens in `ui/theme` instead of hard-coded colors and sizes. |
+| UI/UX | Dark theme with one amber accent, Archivo SemiCondensed for titles, a parallax trailer hero, a collapsed bar, skeletons shaped like the real layout, content descriptions and 48dp touch targets. Motion follows the system "Remove animations" setting. |
 
 ## Architecture
 
@@ -152,10 +152,10 @@ GitHub Actions (`.github/workflows/ci.yml`) runs the same tests plus `assembleDe
 
 ## Known limitations
 
-- **The launcher icon is a placeholder**: an "MC" monogram, not a final design.
-- **A fresh install fetches page 1 twice.** With an empty cache, the `RemoteMediator` runs its initial refresh and the once-per-session sync also refreshes. Both write the same page through REPLACE, so the result is correct, it is only one extra request.
-- **Trailers open in YouTube instead of an embedded player.** Many TMDB trailers block embedding, so an in-app player would fail for a large share of movies. Opening the YouTube app (or the browser) works for all of them.
+- The launcher icon is a placeholder "MC" monogram.
+- A fresh install fetches page 1 twice: once from the `RemoteMediator` initial refresh and once from the per-session sync. Both write the same rows, so it costs one extra request.
+- Trailers open in the YouTube app or the browser, not an embedded player. Many TMDB trailers block embedding.
 - Reviews show only the first TMDB page (up to 20 per movie).
-- Dark theme only, by design. Posters and backdrops read best on a dark background.
+- Dark theme only. Posters and backdrops read best on a dark background.
 - The cache has no size limit or expiry. Opened movies stay until the app data is cleared.
-- No search, favorites or filters. They are not part of the brief.
+- No search, favorites or filters.
