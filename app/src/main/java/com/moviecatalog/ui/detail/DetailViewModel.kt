@@ -41,6 +41,8 @@ class DetailViewModel @Inject constructor(
         DetailUiState(detail, r.isRefreshing, r.error)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DetailUiState())
 
+    private var refreshJob: Job? = null
+
     init {
         refreshDetail()
     }
@@ -49,8 +51,6 @@ class DetailViewModel @Inject constructor(
         refresh.value = Refresh(isRefreshing = true, error = null)
         refreshDetail()
     }
-
-    private var refreshJob: Job? = null
 
     private fun refreshDetail() {
         refreshJob?.cancel()
