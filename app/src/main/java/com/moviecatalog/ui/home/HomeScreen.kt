@@ -46,10 +46,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -88,6 +86,7 @@ import com.moviecatalog.R
 import com.moviecatalog.domain.Movie
 import com.moviecatalog.ui.common.BillingLine
 import com.moviecatalog.ui.common.ErrorKind
+import com.moviecatalog.ui.common.OfflineCachedSnackbar
 import com.moviecatalog.ui.common.PosterImage
 import com.moviecatalog.ui.common.SkeletonBlock
 import com.moviecatalog.ui.common.StateMessage
@@ -155,16 +154,9 @@ fun HomeScreen(
     val gridState = rememberLazyGridState()
     val pagerState = rememberPagerState { newAndPopular.size }
 
-    val offlineMessage = stringResource(R.string.offline_cached)
-    val tryAgain = stringResource(R.string.try_again)
     // The copy says "Offline", so other refresh errors over a cached grid stay silent.
     val offlineWithCache = !isEmpty && refresh is LoadState.Error && refresh.error.toErrorKind() == ErrorKind.Offline
-    LaunchedEffect(offlineWithCache) {
-        if (offlineWithCache) {
-            val result = snackbarHostState.showSnackbar(offlineMessage, tryAgain, duration = SnackbarDuration.Long)
-            if (result == SnackbarResult.ActionPerformed) onRefresh()
-        }
-    }
+    OfflineCachedSnackbar(offlineWithCache, snackbarHostState, onRefresh)
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),

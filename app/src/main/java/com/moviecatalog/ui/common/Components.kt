@@ -19,9 +19,17 @@ import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -225,6 +233,25 @@ private fun SkeletonBlockPreview() {
     MovieCatalogTheme {
         Surface {
             SkeletonBlock(Modifier.padding(Dimens.Space16).fillMaxWidth().aspectRatio(16f / 9f), MaterialTheme.shapes.large)
+        }
+    }
+}
+
+/**
+ * Shows "Offline. Showing movies saved on this device." with Try again while [show] is true.
+ * A retry that fails fast lands on the same `show = true` with no false frame in between, so the
+ * retry count is part of the effect key: every Try again re-arms the snackbar.
+ */
+// No @Preview: this draws nothing itself, it only drives the screen's SnackbarHost.
+@Composable
+fun OfflineCachedSnackbar(show: Boolean, hostState: SnackbarHostState, onRetry: () -> Unit) {
+    val message = stringResource(R.string.offline_cached)
+    val action = stringResource(R.string.try_again)
+    var retries by rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(show, retries) {
+        if (show && hostState.showSnackbar(message, action, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) {
+            onRetry()
+            retries++
         }
     }
 }

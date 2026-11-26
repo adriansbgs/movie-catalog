@@ -55,10 +55,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -105,6 +103,7 @@ import com.moviecatalog.domain.MovieDetail
 import com.moviecatalog.domain.Review
 import com.moviecatalog.ui.common.BillingLine
 import com.moviecatalog.ui.common.ErrorKind
+import com.moviecatalog.ui.common.OfflineCachedSnackbar
 import com.moviecatalog.ui.common.PosterImage
 import com.moviecatalog.ui.common.SkeletonBlock
 import com.moviecatalog.ui.common.StateMessage
@@ -626,16 +625,8 @@ fun DetailScreen(
     }
     val showBar = detail != null && collapsed
 
-    val offlineMessage = stringResource(R.string.offline_cached)
-    val tryAgain = stringResource(R.string.try_again)
     // The copy says "Offline", so other errors over a cached movie stay silent.
-    val offlineWithCache = detail != null && state.error == ErrorKind.Offline
-    LaunchedEffect(offlineWithCache) {
-        if (offlineWithCache) {
-            val result = snackbarHostState.showSnackbar(offlineMessage, tryAgain, duration = SnackbarDuration.Long)
-            if (result == SnackbarResult.ActionPerformed) onRetry()
-        }
-    }
+    OfflineCachedSnackbar(show = detail != null && state.error == ErrorKind.Offline, snackbarHostState, onRetry)
 
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AnimatedContent(

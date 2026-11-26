@@ -138,6 +138,17 @@ class DetailScreenTest {
         assertEquals(1, retryCount)
     }
 
+    // A retry that fails fast lands on the same offline state with no frame in between.
+    @Test fun cachedAndOffline_failedRetryShowsSnackbarAgain() {
+        var retryCount = 0
+        setDetail(DetailUiState(detail(), false, ErrorKind.Offline), onRetry = { retryCount++ })
+        rule.onNodeWithText("Try again").performClick()
+        rule.onNodeWithText("Offline. Showing movies saved on this device.").assertIsDisplayed()
+        rule.onNodeWithText("Try again").performClick()
+        rule.waitForIdle()
+        assertEquals(2, retryCount)
+    }
+
     @Test fun notFound_showsMessageAndBackWithoutRetry() {
         var backs = 0
         setDetail(DetailUiState(null, false, ErrorKind.NotFound), onBack = { backs++ })
