@@ -5,7 +5,9 @@ import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.dropUnlessResumed
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -25,8 +27,10 @@ fun AppNavHost() {
     SharedTransitionLayout {
         CompositionLocalProvider(LocalSharedTransitionScope provides this) {
             NavHost(navController = navController, startDestination = HomeDestination) {
-                composable<HomeDestination> {
-                    ProvideNavScope(this) { HomeRoute(onMovieClick = { navController.navigate(DetailDestination(it)) }) }
+                composable<HomeDestination> { entry ->
+                    ProvideNavScope(this) {
+                        HomeRoute(onMovieClick = { id -> entry.ifResumed { navController.navigate(DetailDestination(id)) } })
+                    }
                 }
                 composable<DetailDestination> {
                     // dropUnlessResumed: a second tap during the exit transition must not pop Home too.
@@ -40,4 +44,10 @@ fun AppNavHost() {
 @Composable
 private fun ProvideNavScope(scope: AnimatedVisibilityScope, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalNavAnimatedVisibilityScope provides scope, content = content)
+}
+
+// navigate() drops this entry below RESUMED at once, so the 2nd and 3rd tap of a burst are ignored.
+// Same rule as dropUnlessResumed, which only takes a no-arg lambda.
+internal fun NavBackStackEntry.ifResumed(block: () -> Unit) {
+    if (lifecycle.currentState == Lifecycle.State.RESUMED) block()
 }
