@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # compileSdk is 37.1, which the runner image may not ship with.
+      - uses: android-actions/setup-android@v3
+      - name: Install SDK platform 37.1
+        run: sdkmanager "platforms;android-37.1" "build-tools;36.0.0"
+
+      # No TMDB token needed: tests use fakes and BuildConfig.TMDB_TOKEN falls back to "".
+      - name: Unit tests and debug build
+        run: ./gradlew testDebugUnitTest assembleDebug --stacktrace
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: app/build/reports/tests/
