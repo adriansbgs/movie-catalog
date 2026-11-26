@@ -2,6 +2,7 @@ package com.moviecatalog.ui.common
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,11 +29,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -254,4 +258,15 @@ fun OfflineCachedSnackbar(show: Boolean, hostState: SnackbarHostState, onRetry: 
             retries++
         }
     }
+}
+
+/**
+ * Paper ring while keyboard or D-pad focus is on this clickable. The default focus overlay is a faint
+ * tint that disappears on a photo, so poster cards and hero pages need a visible edge. Put it before `clickable`.
+ */
+@Composable
+fun Modifier.focusRing(shape: Shape): Modifier {
+    var focused by remember { mutableStateOf(false) }
+    val ring = if (focused) Modifier.border(Dimens.FocusRing, MaterialTheme.colorScheme.onSurface, shape) else Modifier
+    return onFocusChanged { focused = it.isFocused }.then(ring)
 }

@@ -18,6 +18,7 @@ object Dimens {
 
     val PosterGridMinSize = 108.dp
     val MinTouchTarget = 48.dp
+    val FocusRing = 2.dp
 
     val StateIcon = 40.dp
     val FooterSpinner = 24.dp

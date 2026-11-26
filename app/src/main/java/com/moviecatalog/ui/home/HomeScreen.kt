@@ -87,6 +87,7 @@ import com.moviecatalog.domain.Movie
 import com.moviecatalog.ui.common.BillingLine
 import com.moviecatalog.ui.common.ErrorKind
 import com.moviecatalog.ui.common.OfflineCachedSnackbar
+import com.moviecatalog.ui.common.focusRing
 import com.moviecatalog.ui.common.PosterImage
 import com.moviecatalog.ui.common.SkeletonBlock
 import com.moviecatalog.ui.common.StateMessage
@@ -312,7 +313,7 @@ private fun AppendErrorFooter(onRetry: () -> Unit) {
 
 @Composable
 private fun MovieCard(movie: Movie, onClick: () -> Unit) {
-    Column(Modifier.clip(MaterialTheme.shapes.medium).clickable(onClick = onClick)) {
+    Column(Modifier.clip(MaterialTheme.shapes.medium).focusRing(MaterialTheme.shapes.medium).clickable(onClick = onClick)) {
         PosterImage(
             url = movie.posterUrl,
             contentDescription = movie.title,
@@ -384,6 +385,7 @@ private fun HeroPage(movie: Movie, description: String, onClick: () -> Unit) {
             .aspectRatio(BACKDROP_RATIO)
             .clip(MaterialTheme.shapes.large)
             .semantics { contentDescription = description }
+            .focusRing(MaterialTheme.shapes.large)
             .clickable(onClick = onClick),
     ) {
         // Backdrop is decorative: the title is already in the page description.
