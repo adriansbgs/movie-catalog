@@ -177,7 +177,7 @@ fun StateMessage(
 /** Amber "Try again", one of the four places the accent is allowed (DESIGN.md section 2). */
 @Composable
 fun TryAgainButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Button(onClick = onClick, shape = MaterialTheme.shapes.medium, modifier = modifier) {
+    Button(onClick = onClick, shape = MaterialTheme.shapes.medium, modifier = modifier.focusRing(MaterialTheme.shapes.medium)) {
         Text(stringResource(R.string.try_again), style = MaterialTheme.typography.labelLarge)
     }
 }
@@ -262,11 +262,12 @@ fun OfflineCachedSnackbar(show: Boolean, hostState: SnackbarHostState, onRetry: 
 
 /**
  * Paper ring while keyboard or D-pad focus is on this clickable. The default focus overlay is a faint
- * tint that disappears on a photo, so poster cards and hero pages need a visible edge. Put it before `clickable`.
+ * tint that disappears on a photo or an amber fill, so every control gets a visible edge. Put it before `clickable`,
+ * or pass it as the `modifier` of an M3 button.
  */
 @Composable
 fun Modifier.focusRing(shape: Shape): Modifier {
     var focused by remember { mutableStateOf(false) }
     val ring = if (focused) Modifier.border(Dimens.FocusRing, MaterialTheme.colorScheme.onSurface, shape) else Modifier
-    return onFocusChanged { focused = it.isFocused }.then(ring)
+    return onFocusChanged { focused = it.hasFocus }.then(ring)
 }

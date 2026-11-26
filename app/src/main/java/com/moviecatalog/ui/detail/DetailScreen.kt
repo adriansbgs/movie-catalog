@@ -104,6 +104,7 @@ import com.moviecatalog.domain.Review
 import com.moviecatalog.ui.common.BillingLine
 import com.moviecatalog.ui.common.ErrorKind
 import com.moviecatalog.ui.common.OfflineCachedSnackbar
+import com.moviecatalog.ui.common.focusRing
 import com.moviecatalog.ui.common.PosterImage
 import com.moviecatalog.ui.common.SkeletonBlock
 import com.moviecatalog.ui.common.StateMessage
@@ -175,6 +176,7 @@ private fun ExpandableText(
             // Paper, not amber: "Read more" is not one of the four accent places (DESIGN.md section 2).
             TextButton(
                 onClick = onToggle,
+                modifier = Modifier.focusRing(MaterialTheme.shapes.small),
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
                 contentPadding = PaddingValues(),
             ) {
@@ -266,7 +268,7 @@ private fun SectionTitle(text: String, modifier: Modifier = Modifier) {
 private fun BackButton(onBack: () -> Unit, modifier: Modifier = Modifier) {
     IconButton(
         onClick = onBack,
-        modifier = modifier,
+        modifier = modifier.focusRing(CircleShape),
         colors = IconButtonDefaults.iconButtonColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = BACK_BUTTON_ALPHA),
             contentColor = MaterialTheme.colorScheme.onSurface,
@@ -283,6 +285,7 @@ private fun PlayTrailerButton(title: String, onClick: () -> Unit, modifier: Modi
     Column(
         modifier
             .clip(MaterialTheme.shapes.medium)
+            .focusRing(MaterialTheme.shapes.medium)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = description }
             .padding(Dimens.Space8),
@@ -496,7 +499,7 @@ private fun CollapsedBar(title: String, trailerKey: String?, onBack: () -> Unit,
             .padding(horizontal = Dimens.Space8),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onBack) {
+        IconButton(onClick = onBack, modifier = Modifier.focusRing(CircleShape)) {
             Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back))
         }
         Text(
@@ -510,6 +513,7 @@ private fun CollapsedBar(title: String, trailerKey: String?, onBack: () -> Unit,
             // IconButton: 40dp amber circle inside a 48dp touch target.
             IconButton(
                 onClick = { onTrailerClick(trailerKey) },
+                modifier = Modifier.focusRing(CircleShape),
                 colors = IconButtonDefaults.iconButtonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
