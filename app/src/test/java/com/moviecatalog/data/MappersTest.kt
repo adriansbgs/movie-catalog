@@ -3,11 +3,11 @@ package com.moviecatalog.data
 import com.moviecatalog.data.local.DetailWithReviews
 import com.moviecatalog.data.local.MovieEntity
 import com.moviecatalog.data.local.ReviewEntity
+import com.moviecatalog.data.remote.AuthorDetailsDto
 import com.moviecatalog.data.remote.GenreDto
 import com.moviecatalog.data.remote.MovieDetailDto
 import com.moviecatalog.data.remote.MovieDto
 import com.moviecatalog.data.remote.ReviewDto
-import com.moviecatalog.data.remote.AuthorDetailsDto
 import com.moviecatalog.data.remote.VideoDto
 import com.moviecatalog.data.remote.VideosDto
 import org.junit.Assert.assertEquals

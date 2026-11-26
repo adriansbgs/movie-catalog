@@ -26,8 +26,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -36,7 +34,9 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.rounded.CloudOff
@@ -87,11 +87,11 @@ import com.moviecatalog.domain.Movie
 import com.moviecatalog.ui.common.BillingLine
 import com.moviecatalog.ui.common.ErrorKind
 import com.moviecatalog.ui.common.OfflineCachedSnackbar
-import com.moviecatalog.ui.common.focusRing
 import com.moviecatalog.ui.common.PosterImage
 import com.moviecatalog.ui.common.SkeletonBlock
 import com.moviecatalog.ui.common.StateMessage
 import com.moviecatalog.ui.common.TryAgainButton
+import com.moviecatalog.ui.common.focusRing
 import com.moviecatalog.ui.common.toErrorKind
 import com.moviecatalog.ui.navigation.sharedPoster
 import com.moviecatalog.ui.preview.PreviewData

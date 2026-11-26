@@ -104,10 +104,10 @@ import com.moviecatalog.domain.Review
 import com.moviecatalog.ui.common.BillingLine
 import com.moviecatalog.ui.common.ErrorKind
 import com.moviecatalog.ui.common.OfflineCachedSnackbar
-import com.moviecatalog.ui.common.focusRing
 import com.moviecatalog.ui.common.PosterImage
 import com.moviecatalog.ui.common.SkeletonBlock
 import com.moviecatalog.ui.common.StateMessage
+import com.moviecatalog.ui.common.focusRing
 import com.moviecatalog.ui.navigation.sharedPoster
 import com.moviecatalog.ui.preview.PreviewData
 import com.moviecatalog.ui.theme.Dimens
