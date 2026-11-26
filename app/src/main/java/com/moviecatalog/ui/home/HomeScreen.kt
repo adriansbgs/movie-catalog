@@ -115,7 +115,13 @@ fun HomeRoute(onMovieClick: (Int) -> Unit, viewModel: HomeViewModel = hiltViewMo
         // Wait for the cached page first: refreshing earlier holds the grid on the skeleton until the network answers.
         // ponytail: on a fresh install the mediator's own initial refresh plus this one fetch page 1 twice, once.
         snapshotFlow { movies.itemCount > 0 }.first { it }
-        if (viewModel.consumeInitialSync()) movies.refresh()
+        // Back from Detail with an offline error still on the grid: try once more instead of showing a stale snackbar.
+        if (viewModel.consumeInitialSync()) {
+            movies.refresh()
+        } else if (movies.loadState.refresh is LoadState.Error) {
+            movies.refresh()
+            viewModel.refreshFeatured()
+        }
     }
     HomeScreen(
         movies = movies,

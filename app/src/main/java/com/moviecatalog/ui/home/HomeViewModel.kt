@@ -10,6 +10,7 @@ import com.moviecatalog.domain.ObserveNewAndPopularUseCase
 import com.moviecatalog.domain.RefreshNewAndPopularUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -31,6 +32,9 @@ class HomeViewModel @Inject constructor(
     // Lives in the ViewModel, so rotation does not trigger a second network sync.
     private var initialSyncPending = true
 
+    // Declared before init, which starts the first refresh.
+    private var featuredJob: Job? = null
+
     init {
         refreshFeatured()
     }
@@ -40,6 +44,7 @@ class HomeViewModel @Inject constructor(
 
     /** Failure is ignored on purpose: the hero hides itself when there is no cached list. */
     fun refreshFeatured() {
-        viewModelScope.launch { refreshNewAndPopular() }
+        featuredJob?.cancel()
+        featuredJob = viewModelScope.launch { refreshNewAndPopular() }
     }
 }
