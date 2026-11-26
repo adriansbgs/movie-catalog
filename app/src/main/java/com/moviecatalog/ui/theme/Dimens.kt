@@ -17,7 +17,6 @@ object Dimens {
     val InSectionGap = Space12
 
     val PosterGridMinSize = 108.dp
-    val MinTouchTarget = 48.dp
     val FocusRing = 2.dp
 
     val StateIcon = 40.dp
@@ -30,7 +29,6 @@ object Dimens {
     val DetailHeroHeight = 300.dp
     val DetailTopScrim = 96.dp
     val PlayButton = 64.dp
-    val PlayButtonSmall = 40.dp
     val PlayButtonShadow = 6.dp
     val CollapsedBarHeight = 64.dp
     val DetailPosterWidth = 96.dp
