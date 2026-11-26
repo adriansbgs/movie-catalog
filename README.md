@@ -1,5 +1,7 @@
 # Movie Catalog
 
+[![CI](https://github.com/adriansbgs/movie-catalog/actions/workflows/ci.yml/badge.svg)](https://github.com/adriansbgs/movie-catalog/actions/workflows/ci.yml)
+
 An Android app for browsing movies from [TMDB](https://www.themoviedb.org/). Home shows a "New and popular" pager and an endless grid of popular movies. Tapping a movie opens a detail screen with the trailer, the overview and user reviews. Browsed pages and opened movies are cached in Room, so the app still works offline.
 
 Kotlin, Jetpack Compose, MVVM with Clean Architecture layering, Hilt, Retrofit, Room and Paging 3.
