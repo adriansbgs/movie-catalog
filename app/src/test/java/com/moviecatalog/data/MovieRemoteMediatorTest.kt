@@ -52,7 +52,7 @@ class MovieRemoteMediatorTest {
         PagedResponse(page, ids.map { MovieDto(it, "Sample $it") }, totalPages)
 
     @Test fun refresh_replacesOldCacheWithServerData() = runTest {
-        dao.savePage(listOf(movieEntity(99, 0)), nextPage = 2, clearFirst = true)
+        dao.savePage(listOf(movieEntity(99, 0)), nextPage = 5, clearFirst = true)
         api.discoverPages[1] = page(1, totalPages = 3, ids = listOf(1, 2))
         val result = mediator.load(LoadType.REFRESH, emptyState)
         assertFalse((result as MediatorResult.Success).endOfPaginationReached)
@@ -96,6 +96,15 @@ class MovieRemoteMediatorTest {
         api.error = IOException()
         assertTrue(mediator.load(LoadType.REFRESH, emptyState) is MediatorResult.Error)
         assertEquals(listOf(7), dao.movieIds())
+    }
+
+    @Test fun append_offline_returnsErrorAndKeepsLoadedPages() = runTest {
+        api.discoverPages[1] = page(1, 3, listOf(1, 2))
+        mediator.load(LoadType.REFRESH, emptyState)
+        api.error = IOException()
+        assertTrue(mediator.load(LoadType.APPEND, emptyState) is MediatorResult.Error)
+        assertEquals(listOf(1, 2), dao.movieIds())
+        assertEquals(2, dao.remoteKey()?.nextPage)
     }
 
     @Test fun initialize_emptyCache_launchesInitialRefresh() = runTest {
