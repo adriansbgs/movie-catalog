@@ -120,6 +120,7 @@ import java.util.Locale
 private const val FADE_MS = 200
 private const val OVERVIEW_LINES = 5
 private const val REVIEW_LINES = 4
+private const val OVERVIEW_ID = "overview" // TMDB review ids are hex hashes, so this cannot collide.
 private const val BACKDROP_RATIO = 16f / 9f
 private const val PARALLAX_FACTOR = 0.5f
 private const val TOP_SCRIM_ALPHA = 0.7f
@@ -150,7 +151,7 @@ private fun formatReviewRating(rating: Double): String =
 
 /**
  * Text clamped to [collapsedLines] with a Paper "more" / "Show less" toggle that only appears when the text
- * actually overflows. The expanded flag survives rotation and process death.
+ * actually overflows. [expanded] is hoisted to [DetailScreen] so it survives process death (see expandedIds there).
  */
 @Composable
 private fun ExpandableText(
@@ -158,10 +159,10 @@ private fun ExpandableText(
     collapsedLines: Int,
     @StringRes moreRes: Int,
     style: TextStyle,
+    expanded: Boolean,
+    onToggle: () -> Unit,
     modifier: Modifier = Modifier,
-    initiallyExpanded: Boolean = false,
 ) {
-    var expanded by rememberSaveable { mutableStateOf(initiallyExpanded) }
     var overflows by remember { mutableStateOf(false) }
     Column(modifier.animateContentSize(tween(FADE_MS))) {
         Text(
@@ -174,7 +175,7 @@ private fun ExpandableText(
         if (expanded || overflows) {
             // Paper, not amber: "Read more" is not one of the four accent places (DESIGN.md section 2).
             TextButton(
-                onClick = { expanded = !expanded },
+                onClick = onToggle,
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
                 contentPadding = PaddingValues(),
             ) {
@@ -209,7 +210,7 @@ private fun ReviewAvatar(author: String, url: String?) {
 
 /** Lobby card: avatar, author, date and optional `★ 8/10`, then the review clamped to 4 lines. */
 @Composable
-internal fun ReviewCard(review: Review, modifier: Modifier = Modifier, initiallyExpanded: Boolean = false) {
+internal fun ReviewCard(review: Review, expanded: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier
             .fillMaxWidth()
@@ -244,8 +245,9 @@ internal fun ReviewCard(review: Review, modifier: Modifier = Modifier, initially
             collapsedLines = REVIEW_LINES,
             moreRes = R.string.show_more,
             style = MaterialTheme.typography.bodyMedium,
+            expanded = expanded,
+            onToggle = onToggle,
             modifier = Modifier.padding(top = Dimens.Space12),
-            initiallyExpanded = initiallyExpanded,
         )
     }
 }
@@ -413,7 +415,7 @@ private fun GenresAndTrailerNote(detail: MovieDetail, modifier: Modifier = Modif
 }
 
 @Composable
-private fun OverviewSection(overview: String, modifier: Modifier = Modifier) {
+private fun OverviewSection(overview: String, expanded: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Dimens.InSectionGap)) {
         SectionTitle(stringResource(R.string.overview))
         if (overview.isBlank()) {
@@ -423,13 +425,20 @@ private fun OverviewSection(overview: String, modifier: Modifier = Modifier) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else {
-            ExpandableText(overview, OVERVIEW_LINES, R.string.read_more, MaterialTheme.typography.bodyLarge)
+            ExpandableText(overview, OVERVIEW_LINES, R.string.read_more, MaterialTheme.typography.bodyLarge, expanded, onToggle)
         }
     }
 }
 
 @Composable
-private fun DetailContent(detail: MovieDetail, listState: LazyListState, heroHeight: Dp, onTrailerClick: (String) -> Unit) {
+private fun DetailContent(
+    detail: MovieDetail,
+    listState: LazyListState,
+    heroHeight: Dp,
+    expandedIds: List<String>,
+    onToggle: (String) -> Unit,
+    onTrailerClick: (String) -> Unit,
+) {
     val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + Dimens.Space32
     LazyColumn(state = listState, contentPadding = PaddingValues(bottom = bottom), modifier = Modifier.fillMaxSize()) {
         item(key = "header") {
@@ -441,7 +450,14 @@ private fun DetailContent(detail: MovieDetail, listState: LazyListState, heroHei
             )
         }
         item(key = "genres") { GenresAndTrailerNote(detail, Modifier.gutter().padding(top = Dimens.Space16)) }
-        item(key = "overview") { OverviewSection(detail.overview, Modifier.gutter().padding(top = Dimens.SectionGap)) }
+        item(key = "overview") {
+            OverviewSection(
+                detail.overview,
+                expanded = OVERVIEW_ID in expandedIds,
+                onToggle = { onToggle(OVERVIEW_ID) },
+                modifier = Modifier.gutter().padding(top = Dimens.SectionGap),
+            )
+        }
         item(key = "reviews") {
             SectionTitle(
                 stringResource(R.string.reviews_header, detail.reviews.size),
@@ -459,7 +475,12 @@ private fun DetailContent(detail: MovieDetail, listState: LazyListState, heroHei
             }
         }
         items(detail.reviews, key = { "review-${it.id}" }) { review ->
-            ReviewCard(review, Modifier.gutter().padding(top = Dimens.InSectionGap))
+            ReviewCard(
+                review,
+                expanded = review.id in expandedIds,
+                onToggle = { onToggle(review.id) },
+                modifier = Modifier.gutter().padding(top = Dimens.InSectionGap),
+            )
         }
     }
 }
@@ -591,8 +612,10 @@ fun DetailScreen(
         else -> DetailPhase.Loading
     }
 
-    // Hoisted so scroll position survives state changes and rotation.
+    // Hoisted above AnimatedContent: after process death the first frame is Loading (Room answers a frame later),
+    // so state saved inside the Content subtree would not be restored. These two are.
     val listState = rememberLazyListState()
+    var expandedIds by rememberSaveable { mutableStateOf(emptyList<String>()) }
     val heroHeight = Dimens.DetailHeroHeight + WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     // Hero and bar both include the status bar inset, so it cancels out of heroHeight - barHeight.
     val thresholdPx = with(LocalDensity.current) { (Dimens.DetailHeroHeight - Dimens.CollapsedBarHeight).roundToPx() }
@@ -624,7 +647,14 @@ fun DetailScreen(
             when (current) {
                 DetailPhase.Loading -> DetailSkeleton()
                 is DetailPhase.Failed -> DetailFailed(current.kind, onRetry)
-                is DetailPhase.Content -> DetailContent(current.detail, listState, heroHeight, onTrailerClick)
+                is DetailPhase.Content -> DetailContent(
+                    current.detail,
+                    listState,
+                    heroHeight,
+                    expandedIds,
+                    onToggle = { id -> expandedIds = if (id in expandedIds) expandedIds - id else expandedIds + id },
+                    onTrailerClick = onTrailerClick,
+                )
             }
         }
         // Only one back button at a time: the round one until the collapsed bar takes over.
@@ -689,13 +719,13 @@ private fun PlayTrailerButtonPreview() {
 @Preview
 @Composable
 private fun ReviewCardCollapsedPreview() {
-    MovieCatalogTheme { Surface { ReviewCard(PreviewData.review, Modifier.padding(Dimens.Space16)) } }
+    MovieCatalogTheme { Surface { ReviewCard(PreviewData.review, expanded = false, onToggle = {}, Modifier.padding(Dimens.Space16)) } }
 }
 
 @Preview
 @Composable
 private fun ReviewCardExpandedPreview() {
-    MovieCatalogTheme { Surface { ReviewCard(PreviewData.review, Modifier.padding(Dimens.Space16), initiallyExpanded = true) } }
+    MovieCatalogTheme { Surface { ReviewCard(PreviewData.review, expanded = true, onToggle = {}, Modifier.padding(Dimens.Space16)) } }
 }
 
 @Preview
@@ -708,6 +738,8 @@ private fun ExpandableTextPreview() {
                 collapsedLines = OVERVIEW_LINES,
                 moreRes = R.string.read_more,
                 style = MaterialTheme.typography.bodyLarge,
+                expanded = false,
+                onToggle = {},
                 modifier = Modifier.padding(Dimens.Space16),
             )
         }
