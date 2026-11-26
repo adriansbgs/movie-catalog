@@ -7,9 +7,7 @@ import androidx.paging.RemoteMediator
 import com.moviecatalog.data.local.MovieDao
 import com.moviecatalog.data.local.MovieEntity
 import com.moviecatalog.data.remote.TmdbApi
-import java.io.IOException
-import kotlinx.serialization.SerializationException
-import retrofit2.HttpException
+import kotlin.coroutines.cancellation.CancellationException
 
 internal const val PAGE_SIZE = 20
 
@@ -36,11 +34,9 @@ class MovieRemoteMediator(
             val movies = response.results.mapIndexed { i, dto -> dto.toEntity((page - 1) * PAGE_SIZE + i) }
             dao.savePage(movies, nextPage = if (end) null else page + 1, clearFirst = loadType == LoadType.REFRESH)
             MediatorResult.Success(endOfPaginationReached = end)
-        } catch (e: IOException) {
-            MediatorResult.Error(e)
-        } catch (e: HttpException) {
-            MediatorResult.Error(e)
-        } catch (e: SerializationException) {
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
             MediatorResult.Error(e)
         }
     }
