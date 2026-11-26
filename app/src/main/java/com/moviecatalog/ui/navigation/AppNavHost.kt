@@ -3,6 +3,7 @@ package com.moviecatalog.ui.navigation
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.lifecycle.Lifecycle
@@ -26,7 +27,11 @@ fun AppNavHost() {
     val navController = rememberNavController()
     SharedTransitionLayout {
         CompositionLocalProvider(LocalSharedTransitionScope provides this) {
-            NavHost(navController = navController, startDestination = HomeDestination) {
+            NavHost(
+                navController = navController,
+                startDestination = HomeDestination,
+                predictivePopExitTransition = { fadeOut() },
+            ) {
                 composable<HomeDestination> { entry ->
                     ProvideNavScope(this) {
                         HomeRoute(onMovieClick = { id -> entry.ifResumed { navController.navigate(DetailDestination(id)) } })

@@ -31,7 +31,6 @@ android {
       isMinifyEnabled = true
       isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-      // No release keystore in a public repo: the debug key keeps the release APK installable.
       signingConfig = signingConfigs.getByName("debug")
     }
   }
